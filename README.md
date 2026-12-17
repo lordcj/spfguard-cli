@@ -1,2 +1,55 @@
-# spfguard-cli
-Zero-dependency CLI &amp; GitHub Action to catch RFC 7208 SPF 10-lookup PermErrors, duplicate SPF records, and missing DMARC before B2B emails bounce.
+# SPFGuard CLI — Catch Silent RFC 7208 SPF PermErrors & DMARC Failures
+
+[![Live SPFGuard Badge](https://spfguard.cloud.run/api/badge/github.com.svg)](https://spfguard.cloud.run/r/github.com)
+
+A zero-dependency Node.js CLI & GitHub Action to recursively count **RFC 7208 SPF DNS lookups** (catching silent `>10` lookup `PermError`s caused by HubSpot, Mailchimp, Klaviyo, Google Workspace, and Microsoft 365 include chains), detect **duplicate SPF TXT records**, and verify **Gmail/Outlook DMARC enforcement**—powered by **[SPFGuard](https://spfguard.cloud.run)**.
+
+## Why This Matters in 2026
+
+- **RFC 7208 hard limit (10 DNS lookups):** Google Workspace alone uses 3–4 lookups. Adding HubSpot, Zendesk, or Mailchimp silently pushes many B2B domains past 10 lookups (`PermError`), causing immediate spam-folding or rejection.
+- **Gmail/Yahoo (2024) + Microsoft Outlook (May 2025) enforcement:** Domains missing valid SPF, DKIM, and `_dmarc` records face `550 5.7.515` rejections on invoices, transactional mail, and outbound campaigns.
+- **Zero-touch drift:** A third-party email vendor adding one nested `include:` can break your SPF overnight even if nobody touched your DNS panel.
+
+## Quick Run (Zero Dependencies)
+
+```bash
+git clone https://github.com/lordcj/spfguard-cli.git
+node spfguard-cli/bin/spfguard.mjs yourdomain.com
+```
+
+Exits with code `1` on `MISSING_SPF`, `DUPLICATE_SPF_PERMERROR`, `EXCEEDS_10_LOOKUP_PERMERROR`, or `MISSING_DMARC`—ready for CI/CD pipelines.
+
+## Run Daily in GitHub Actions (Catch Vendor SPF Drift Automatically)
+
+```yaml
+name: Daily SPF & DMARC Drift Check
+on:
+  schedule:
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: lordcj/spfguard-cli
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node bin/spfguard.mjs yourdomain.com
+```
+
+## Live Web Auditor, Badges & Done-For-You Fixes
+
+- **Instant Shareable Web Report:** `https://spfguard.cloud.run/r/yourdomain.com`
+- **Embeddable Live SVG Status Badge:**
+  ```markdown
+  [![SPFGuard Status](https://spfguard.cloud.run/api/badge/yourdomain.com.svg)](https://spfguard.cloud.run/r/yourdomain.com)
+  ```
+- **Done-For-You SPF/DKIM/DMARC Remediation Pack ($99 one-time):** Verified flattened SPF safely under 10 lookups, staged DMARC enforcement rollout, and 90 days of free daily drift monitoring → **[spfguard.cloud.run](https://spfguard.cloud.run)**
+- **Continuous Drift Monitor:** $19/mo (3 domains) or $39/mo (15 client domains for agencies).
+
+## License
+
+MIT
