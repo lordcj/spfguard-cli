@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPFGuard CLI &amp; GitHub Action — RFC 7208 SPF 10-Lookup &amp; DMARC Auditor</title>
+  <meta name="description" content="Zero-dependency Node.js CLI and GitHub Action to catch RFC 7208 SPF 10-DNS-lookup PermErrors, duplicate SPF records, and missing DMARC before invoices and sales emails hit Spam." />
+  <meta property="og:title" content="SPFGuard CLI — Catch SPF 10-Lookup PermErrors &amp; DMARC Failures in CI" />
+  <meta property="og:description" content="Audit any domain recursively via untruncated DNS-over-HTTPS. Run free online at spfguard.cloud.run or fail CI builds when SPF exceeds 10 lookups." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://lordcj.github.io/spfguard-cli/" />
+  <link rel="canonical" href="https://lordcj.github.io/spfguard-cli/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "SPFGuard CLI",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Cross-platform (Node.js 18+)",
+    "url": "https://spfguard.cloud.run",
+    "codeRepository": "https://github.com/lordcj/spfguard-cli",
+    "license": "https://opensource.org/licenses/MIT",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #0f172a;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top center, #132238 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--emerald); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 72px; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; color: var(--text); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 12px var(--emerald); }
+    .nav { display: flex; gap: 18px; font-size: 0.92rem; }
+    .nav a { color: var(--muted); }
+    .nav a:hover { color: var(--text); }
+    .hero { padding: 48px 0 36px; text-align: center; }
+    .pill {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.1);
+      color: #6ee7b7;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: clamp(1.9rem, 4vw, 3rem); line-height: 1.15; margin: 0 0 16px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); max-width: 680px; margin: 0 auto 28px; font-size: 1.05rem; }
+    .scan-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      max-width: 560px;
+      margin: 0 auto 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+    }
+    .scan-box input {
+      flex: 1 1 240px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 1rem;
+      font-family: var(--mono);
+      outline: none;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      border: none;
+      background: var(--emerald);
+      color: #022c22;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn:hover { background: #34d399; text-decoration: none; }
+    .btn-ghost {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--emerald); background: #162033; }
+    .samples { font-size: 0.86rem; color: var(--muted); }
+    .samples a { margin: 0 6px; font-family: var(--mono); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin: 34px 0;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+    .tag-crit { color: #fda4af; font-family: var(--mono); font-size: 0.82rem; font-weight: 600; }
+    .tag-warn { color: #fcd34d; font-family: var(--mono); font-size: 0.82rem; font-weight: 600; }
+    .tag-ok { color: #6ee7b7; font-family: var(--mono); font-size: 0.82rem; font-weight: 600; }
+    .code-wrap {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin: 26px 0;
+      overflow: hidden;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: #162033;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+    .copy-btn {
+      background: transparent;
+      border: 1px solid #334155;
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--emerald); color: var(--emerald); }
+    pre {
+      margin: 0;
+      padding: 18px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      color: #e2e8f0;
+      line-height: 1.55;
+    }
+    .cta-panel {
+      margin-top: 40px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 14px;
+      padding: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .cta-panel h2 { margin: 0 0 8px; font-size: 1.35rem; }
+    .cta-panel p { margin: 0; color: var(--muted); max-width: 600px; }
+    footer {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="https://spfguard.cloud.run">
+        <span class="dot"></span>
+        <span>SPFGuard</span>
+      </a>
+      <nav class="nav">
+        <a href="https://spfguard.cloud.run">Web Auditor</a>
+        <a href="https://github.com/lordcj/spfguard-cli">GitHub CLI</a>
+        <a href="https://spfguard.cloud.run/guides/spf-10-lookup-limit">RFC 7208 Guide</a>
+        <a href="https://spfguard.cloud.run/#pricing">DFY Fix ($99)</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <span class="pill">Zero-Dependency MIT CLI + Live DNS-over-HTTPS Auditor</span>
+      <h1>Catch Silent SPF 10-Lookup PermErrors Before Invoices Hit Spam</h1>
+      <p class="sub">
+        Add one SaaS mail sender (HubSpot, Mailgun, SendGrid, Zendesk) and your SPF tree can quietly cross RFC 7208's 10-DNS-lookup limit. Audit your domain recursively in 400ms or fail CI builds before drift breaks deliverability.
+      </p>
+
+      <form class="scan-box" id="scanForm">
+        <input id="domainInput" type="text" placeholder="Enter your domain (e.g. yourcompany.com)" aria-label="Domain to audit" required />
+        <button class="btn" type="submit">Run Live Audit</button>
+      </form>
+      <div class="samples">
+        Try live reports:
+        <a href="https://spfguard.cloud.run/r/stripe.com">stripe.com</a>
+        <a href="https://spfguard.cloud.run/r/github.com">github.com</a>
+        <a href="https://spfguard.cloud.run/r/hubspot.com">hubspot.com</a>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <div class="tag-crit">RFC 7208 &sect;4.6.4</div>
+        <h3>Recursive 10-Lookup Counter</h3>
+        <p>Follows nested <code>include:</code>, <code>redirect=</code>, <code>a</code>, <code>mx</code>, <code>ptr</code>, and <code>exists:</code> records via untruncated Google DoH so large TXT records never return false negatives.</p>
+      </div>
+      <div class="card">
+        <div class="tag-warn">DUPLICATE_SPF_PERMERROR</div>
+        <h3>Duplicate SPF &amp; Void Lookups</h3>
+        <p>Flags multiple <code>v=spf1</code> TXT records on the same root domain (instant RFC 7208 &sect;3.2 PermError) and catches &gt;2 void DNS lookups that silently drop SPF auth.</p>
+      </div>
+      <div class="card">
+        <div class="tag-ok">CI / CD GUARDRAIL</div>
+        <h3>Fail Builds on DNS Drift</h3>
+        <p>Drop a 10-line GitHub Action workflow into any repo to monitor your production domain daily and exit non-zero if SPF hits PermError or DMARC regresses.</p>
+      </div>
+    </section>
+
+    <section class="code-wrap">
+      <div class="code-head">
+        <span>Quick CLI Usage (Node.js 18+, zero npm dependencies)</span>
+        <button class="copy-btn" data-copy="cliCode">Copy</button>
+      </div>
+      <pre id="cliCode">git clone https://github.com/lordcj/spfguard-cli.git
+node spfguard-cli/bin/spfguard.mjs yourdomain.com --fail-on-error
+
+# Or inspect your live TXT &amp; DMARC records directly:
+dig +short TXT yourdomain.com | grep spf1
+dig +short TXT _dmarc.yourdomain.com</pre>
+    </section>
+
+    <section class="code-wrap">
+      <div class="code-head">
+        <span>.github/workflows/spfguard.yml — Daily DNS Drift Watchdog</span>
+        <button class="copy-btn" data-copy="ghActionCode">Copy</button>
+      </div>
+      <pre id="ghActionCode">name: SPF &amp; DMARC Drift Guard
+on:
+  schedule:
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+
+jobs:
+  audit-dns:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: lordcj/spfguard-cli
+          path: spfguard-cli
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Audit production domain
+        run: node spfguard-cli/bin/spfguard.mjs yourdomain.com --fail-on-error</pre>
+    </section>
+
+    <section class="cta-panel">
+      <div>
+        <h2>Hit a PermError or DMARC Failure? Fix It in 24 Hours.</h2>
+        <p>
+          Get a flat <strong>$99 Done-For-You DNS Remediation Pack</strong>: we audit every active sender (Google Workspace, M365, Mailgun, Postmark, HubSpot, Stripe), flatten/merge your exact copy-paste SPF/DKIM/DMARC diff, and monitor your domain for 90 days against future drift.
+        </p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn" href="https://spfguard.cloud.run/#pricing">Request $99 DFY Fix</a>
+        <a class="btn btn-ghost" href="https://github.com/lordcj/spfguard-cli">Star on GitHub</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>SPFGuard &mdash; Open-source MIT CLI &amp; Live Deliverability Auditor</span>
+      <span>
+        <a href="https://spfguard.cloud.run">spfguard.cloud.run</a> &middot;
+        <a href="https://github.com/lordcj/spfguard-cli">github.com/lordcj/spfguard-cli</a> &middot;
+        <a href="https://getvouchkit.cloud.run">Also by us: VouchKit</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById('scanForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var raw = document.getElementById('domainInput').value.trim().toLowerCase();
+      var clean = raw.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].replace(/[^a-z0-9.-]/g, '');
+      if (!clean || !clean.includes('.')) return;
+      window.location.href = 'https://spfguard.cloud.run/r/' + encodeURIComponent(clean);
+    });
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var el = document.getElementById(btn.getAttribute('data-copy'));
+        if (!el) return;
+        navigator.clipboard.writeText(el.textContent).then(function () {
+          btn.textContent = 'Copied!';
+          setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
