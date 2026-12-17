@@ -40,9 +40,11 @@ jobs:
       - run: node bin/spfguard.mjs yourdomain.com
 ```
 
-## Live Web Auditor, Badges & Done-For-You Fixes
+## Live Web Auditor, GitHub Pages Portal & Done-For-You Fixes
 
+- **Interactive CLI Portal:** [lordcj.github.io/spfguard-cli](https://lordcj.github.io/spfguard-cli/)
 - **Instant Shareable Web Report:** `https://spfguard.cloud.run/r/yourdomain.com`
+- **Empirical B2B Audit (136 active SaaS/fintech/e-commerce domains):** `47.8%` had active SPF or DMARC defects (`4` hard RFC 7208 `PermError`s, `7` sitting at `9–10/10` lookups, `9` missing SPF, `57` lacking enforced DMARC).
 - **Embeddable Live SVG Status Badge:**
   ```markdown
   [![SPFGuard Status](https://spfguard.cloud.run/api/badge/yourdomain.com.svg)](https://spfguard.cloud.run/r/yourdomain.com)
