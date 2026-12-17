@@ -43,9 +43,12 @@ jobs:
           # fail-on-warning: 'true' # optional: also fail at 9-10 lookups or p=none
 ```
 
-## Live Web Auditor, GitHub Pages Portal & Done-For-You Fixes
+## Free Interactive Tools, Web Auditor & Done-For-You Fixes
 
 - **Interactive CLI Portal:** [lordcj.github.io/spfguard-cli](https://lordcj.github.io/spfguard-cli/)
+- **16-Vendor RFC 7208 SPF Lookup Cost Table:** [spf-lookup-costs.html](https://lordcj.github.io/spfguard-cli/spf-lookup-costs.html)
+- **Instant Duplicate SPF Record Merger (Fix RFC 7208 §3.2 `PermError`):** [fix-duplicate-spf-record.html](https://lordcj.github.io/spfguard-cli/fix-duplicate-spf-record.html)
+- **DMARC Record Generator & 14-Day Rollout Builder:** [dmarc-generator.html](https://lordcj.github.io/spfguard-cli/dmarc-generator.html)
 - **Instant Shareable Web Report:** `https://spfguard.cloud.run/r/yourdomain.com`
 - **Empirical B2B Audit (136 active SaaS/fintech/e-commerce domains):** `47.8%` had active SPF or DMARC defects (`4` hard RFC 7208 `PermError`s, `7` sitting at `9–10/10` lookups, `9` missing SPF, `57` lacking enforced DMARC).
 - **Embeddable Live SVG Status Badge:**
