@@ -19,7 +19,9 @@ node spfguard-cli/bin/spfguard.mjs yourdomain.com
 
 Exits with code `1` on `MISSING_SPF`, `DUPLICATE_SPF_PERMERROR`, `EXCEEDS_10_LOOKUP_PERMERROR`, or `MISSING_DMARC`—ready for CI/CD pipelines.
 
-## Run Daily in GitHub Actions (Catch Vendor SPF Drift Automatically)
+## Run Daily in GitHub Actions (3-Line Drift Guard)
+
+Drop this into `.github/workflows/spfguard.yml` — it runs in `<1s`, renders a Markdown summary in GitHub Actions, and fails CI if SPF hits `PermError` or DMARC is missing:
 
 ```yaml
 name: Daily SPF & DMARC Drift Check
@@ -31,13 +33,10 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: lordcj/spfguard-cli@v1
         with:
-          repository: lordcj/spfguard-cli
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: node bin/spfguard.mjs yourdomain.com
+          domain: yourdomain.com
+          # fail-on-warning: 'true' # optional: also fail at 9-10 lookups or p=none
 ```
 
 ## Live Web Auditor, GitHub Pages Portal & Done-For-You Fixes
