@@ -252,27 +252,58 @@
       </div>
       <div class="card">
         <div class="tag-ok">CI / CD GUARDRAIL</div>
-        <h3>Fail Builds on DNS Drift</h3>
-        <p>Drop a 10-line GitHub Action workflow into any repo to monitor your production domain daily and exit non-zero if SPF hits PermError or DMARC regresses.</p>
+        <h3>Multi-Domain CI Action</h3>
+        <p>Drop a 3-line GitHub Action (<code>lordcj/spfguard-cli@v1</code>) to audit one or dozens of client domains daily with Markdown Step Summaries.</p>
+      </div>
+    </section>
+
+    <section class="card" style="margin: 26px 0;">
+      <div class="tag-warn">EMPIRICAL STUDY &middot; 136 ACTIVE B2B MAIL DOMAINS</div>
+      <h2 style="margin: 6px 0 8px; font-size: 1.25rem;">47.8% of Active B2B SaaS Domains Had Live SPF or DMARC Defects</h2>
+      <p style="margin-bottom: 18px;">Audited recursively via untruncated DNS-over-HTTPS across 136 active SaaS, fintech, e-commerce, and devtool mail domains:</p>
+      <div style="display:grid; gap:12px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px;"><span>Any live SPF or DMARC defect (65 / 136)</span><strong>47.8%</strong></div>
+          <div style="height:8px; background:#1e293b; border-radius:999px; overflow:hidden;"><div style="width:47.8%; height:100%; background:#f59e0b;"></div></div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px;"><span>Missing DMARC or stuck on p=none (57 / 136)</span><strong>41.9%</strong></div>
+          <div style="height:8px; background:#1e293b; border-radius:999px; overflow:hidden;"><div style="width:41.9%; height:100%; background:#f43f5e;"></div></div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px;"><span>Missing SPF despite active MX records (9 / 136)</span><strong>6.6%</strong></div>
+          <div style="height:8px; background:#1e293b; border-radius:999px; overflow:hidden;"><div style="width:6.6%; height:100%; background:#fb7185;"></div></div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px;"><span>At 9&ndash;10/10 SPF cliff — 1 tool away from PermError (7 / 136)</span><strong>5.1%</strong></div>
+          <div style="height:8px; background:#1e293b; border-radius:999px; overflow:hidden;"><div style="width:5.1%; height:100%; background:#fbbf24;"></div></div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px;"><span>Active hard RFC 7208 PermError right now (4 / 136)</span><strong>2.9%</strong></div>
+          <div style="height:8px; background:#1e293b; border-radius:999px; overflow:hidden;"><div style="width:2.9%; height:100%; background:#e11d48;"></div></div>
+        </div>
       </div>
     </section>
 
     <section class="code-wrap">
       <div class="code-head">
-        <span>Quick CLI Usage (Node.js 18+, zero npm dependencies)</span>
+        <span>Quick CLI Usage (Single Domain or Multi-Domain Agency Batch)</span>
         <button class="copy-btn" data-copy="cliCode">Copy</button>
       </div>
       <pre id="cliCode">git clone https://github.com/lordcj/spfguard-cli.git
 node spfguard-cli/bin/spfguard.mjs yourdomain.com
 
-# Or inspect your live TXT &amp; DMARC records directly:
+# Audit multiple client domains in one pass:
+node spfguard-cli/bin/spfguard.mjs client1.com client2.io client3.app
+
+# Quick raw DNS self-check:
 dig +short TXT yourdomain.com | grep spf1
 dig +short TXT _dmarc.yourdomain.com</pre>
     </section>
 
     <section class="code-wrap">
       <div class="code-head">
-        <span>.github/workflows/spfguard.yml — Daily DNS Drift Watchdog</span>
+        <span>.github/workflows/spfguard.yml — 3-Line Daily DNS Drift Watchdog</span>
         <button class="copy-btn" data-copy="ghActionCode">Copy</button>
       </div>
       <pre id="ghActionCode">name: SPF &amp; DMARC Drift Guard
@@ -287,7 +318,7 @@ jobs:
     steps:
       - uses: lordcj/spfguard-cli@v1
         with:
-          domain: yourdomain.com</pre>
+          domain: "yourdomain.com, client2.io"</pre>
     </section>
 
     <section class="cta-panel">
