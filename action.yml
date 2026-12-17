@@ -7,7 +7,7 @@ branding:
 
 inputs:
   domain:
-    description: 'Production email domain to audit (e.g. yourdomain.com)'
+    description: 'One or more email domains to audit (comma, space, or newline separated — e.g. "acme.com, client.io")'
     required: true
   fail-on-warning:
     description: 'Also exit non-zero if SPF is at 9-10 lookups or DMARC policy is p=none (true/false)'
@@ -16,7 +16,7 @@ inputs:
 
 outputs:
   spf-lookups:
-    description: 'Recursive RFC 7208 SPF DNS lookup count'
+    description: 'Recursive RFC 7208 SPF DNS lookup count (first domain)'
     value: ${{ steps.audit.outputs.spf-lookups }}
   spf-status:
     description: 'SPF status code (PASS, WARN_NEAR_LIMIT, MISSING_SPF, DUPLICATE_SPF_PERMERROR, EXCEEDS_10_LOOKUP_PERMERROR, VOID_LOOKUP_PERMERROR)'
@@ -27,6 +27,9 @@ outputs:
   report-url:
     description: 'Shareable live SPFGuard web report URL'
     value: ${{ steps.audit.outputs.report-url }}
+  failed-count:
+    description: 'Number of audited domains that failed validation'
+    value: ${{ steps.audit.outputs.failed-count }}
 
 runs:
   using: 'composite'
