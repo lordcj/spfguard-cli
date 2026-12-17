@@ -285,15 +285,9 @@ jobs:
   audit-dns:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: lordcj/spfguard-cli@v1
         with:
-          repository: lordcj/spfguard-cli
-          path: spfguard-cli
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Audit production domain
-        run: node spfguard-cli/bin/spfguard.mjs yourdomain.com</pre>
+          domain: yourdomain.com</pre>
     </section>
 
     <section class="cta-panel">
