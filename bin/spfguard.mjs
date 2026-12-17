@@ -1,10 +1,14 @@
 #!/usr/bin/env node
+import fs from 'node:fs';
 import dns from 'node:dns/promises';
 
-const rawDomain = (process.argv[2] || '').trim().toLowerCase().replace(/^https?:\/\//, '').split('/')[0].replace(/^www\./, '');
-if (!rawDomain || rawDomain === '-h' || rawDomain === '--help') {
-  console.log('Usage: spfguard <domain>\nExample: spfguard acme.com\nLive web report & $19/mo drift monitor: https://spfguard.cloud.run');
-  process.exit(rawDomain ? 0 : 1);
+const args = process.argv.slice(2);
+const failOnWarning = args.includes('--fail-on-warning');
+const domainArg = args.find((a) => !a.startsWith('-')) || '';
+const rawDomain = domainArg.trim().toLowerCase().replace(/^https?:\/\//, '').split('/')[0].replace(/^www\./, '');
+if (!rawDomain || args.includes('-h') || args.includes('--help')) {
+  console.log('Usage: spfguard <domain> [--fail-on-warning]\nExample: spfguard acme.com\nLive web report & $19/mo drift monitor: https://spfguard.cloud.run');
+  process.exit(args.includes('-h') || args.includes('--help') ? 0 : 1);
 }
 
 async function resolveTxt(host) {
@@ -18,7 +22,11 @@ async function resolveTxt(host) {
         .filter((a) => a.type === 16)
         .map((a) => {
           const s = String(a.data || '').trim();
-          return s.startsWith('"') && s.endsWith('"') ? s.slice(1, -1).replace(/"\s+"/g, '') : s;
+          const chunks = s.match(/"([^"\\]*(\\.[^"\\]*)*)"/g);
+          if (chunks && chunks.length > 0) {
+            return chunks.map((m) => m.slice(1, -1).replace(/\\"/g, '"')).join('');
+          }
+          return s.replace(/^"|"$/g, '');
         });
     }
   } catch {
@@ -68,10 +76,14 @@ const dmarcTxts = (await resolveTxt(`_dmarc.${rawDomain}`)).filter((r) => /^v=DM
 const dmarc = dmarcTxts[0] || '';
 const policyMatch = dmarc.match(/\bp=([a-z]+)/i);
 const dmarcPolicy = policyMatch ? policyMatch[1].toLowerCase() : 'missing';
+const spfStatus = spf.error || (spf.lookups >= 9 ? 'WARN_NEAR_LIMIT' : 'PASS');
+const reportUrl = `https://spfguard.cloud.run/r/${rawDomain}`;
+const hasCritical = Boolean(spf.error || dmarcPolicy === 'missing');
+const hasWarning = spfStatus === 'WARN_NEAR_LIMIT' || dmarcPolicy === 'none';
 
 console.log(`\nSPFGuard Recursive DNS Audit — ${rawDomain}`);
 console.log('------------------------------------------------------------');
-console.log(`SPF Status  : ${spf.error || (spf.lookups >= 8 ? 'WARN_NEAR_LIMIT' : 'PASS')} (${spf.lookups}/10 lookups, ${spf.voidLookups} void)`);
+console.log(`SPF Status  : ${spfStatus} (${spf.lookups}/10 lookups, ${spf.voidLookups} void)`);
 console.log(`DMARC Policy: ${dmarcPolicy === 'missing' ? 'MISSING (CRITICAL)' : `p=${dmarcPolicy}`}`);
 if (spf.tree.length > 0) {
   console.log('\nRecursive SPF Lookup Tree:');
@@ -79,9 +91,38 @@ if (spf.tree.length > 0) {
     console.log(`${'  '.repeat(n.depth)}↳ ${n.label} (+${n.lookups})`);
   }
 }
-console.log(`\nFull interactive report & badge: https://spfguard.cloud.run/r/${rawDomain}`);
+console.log(`\nFull interactive report & badge: ${reportUrl}`);
 console.log('Need DFY SPF flattening ($99) or daily drift alerts ($19/mo)? https://spfguard.cloud.run/#pricing\n');
 
-if (spf.error || dmarcPolicy === 'missing') {
+if (process.env.GITHUB_OUTPUT) {
+  const outLines = [
+    `spf-lookups=${spf.lookups}`,
+    `spf-status=${spfStatus}`,
+    `dmarc-policy=${dmarcPolicy}`,
+    `report-url=${reportUrl}`,
+  ].join('\n') + '\n';
+  fs.appendFileSync(process.env.GITHUB_OUTPUT, outLines);
+}
+
+if (process.env.GITHUB_STEP_SUMMARY) {
+  const badge = hasCritical ? '🔴 FAIL' : hasWarning ? '🟡 WARN' : '🟢 PASS';
+  const summary = [
+    `### ${badge} SPFGuard DNS Audit — \`${rawDomain}\``,
+    '',
+    '| Check | Status | Details |',
+    '| --- | --- | --- |',
+    `| **SPF (RFC 7208)** | \`${spfStatus}\` | ${spf.lookups}/10 recursive DNS lookups (${spf.voidLookups} void) |`,
+    `| **DMARC** | \`${dmarcPolicy}\` | ${dmarc ? `\`${dmarc}\`` : 'No `_dmarc` TXT record found'} |`,
+    '',
+    `👉 **[Open Live Interactive Report](${reportUrl})**`,
+    hasCritical
+      ? `\n> ⚠️ **Action required:** Fix this before transactional emails or invoices hit Spam. Need a verified 24-hour copy-paste DNS diff + 90-day drift watch? [SPFGuard $99 DFY Remediation Pack](https://spfguard.cloud.run/#pricing).`
+      : '',
+    '',
+  ].join('\n');
+  fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+}
+
+if (hasCritical || (failOnWarning && hasWarning)) {
   process.exit(1);
 }
