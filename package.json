@@ -1,0 +1,16 @@
+{
+  "name": "spfguard-cli",
+  "version": "1.0.0",
+  "description": "Zero-dependency CLI & GitHub Action to catch RFC 7208 SPF 10-lookup PermErrors, duplicate SPF records, and missing DMARC before emails bounce.",
+  "type": "module",
+  "bin": {
+    "spfguard": "./bin/spfguard.mjs"
+  },
+  "license": "MIT",
+  "homepage": "https://spfguard.cloud.run",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lordcj/spfguard-cli.git"
+  },
+  "keywords": ["spf", "dmarc", "dkim", "email-deliverability", "dns", "rfc7208", "devops", "security"]
+}
