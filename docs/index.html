@@ -263,7 +263,7 @@
         <button class="copy-btn" data-copy="cliCode">Copy</button>
       </div>
       <pre id="cliCode">git clone https://github.com/lordcj/spfguard-cli.git
-node spfguard-cli/bin/spfguard.mjs yourdomain.com --fail-on-error
+node spfguard-cli/bin/spfguard.mjs yourdomain.com
 
 # Or inspect your live TXT &amp; DMARC records directly:
 dig +short TXT yourdomain.com | grep spf1
@@ -293,7 +293,7 @@ jobs:
         with:
           node-version: 22
       - name: Audit production domain
-        run: node spfguard-cli/bin/spfguard.mjs yourdomain.com --fail-on-error</pre>
+        run: node spfguard-cli/bin/spfguard.mjs yourdomain.com</pre>
     </section>
 
     <section class="cta-panel">
