@@ -1,0 +1,27 @@
+name: SPFGuard Action CI
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+
+jobs:
+  verify-action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit stripe.com via composite action
+        id: spf_check
+        uses: ./
+        with:
+          domain: stripe.com
+      - name: Verify action outputs
+        run: |
+          echo "Lookups: ${{ steps.spf_check.outputs.spf-lookups }}"
+          echo "SPF Status: ${{ steps.spf_check.outputs.spf-status }}"
+          echo "DMARC Policy: ${{ steps.spf_check.outputs.dmarc-policy }}"
+          echo "Report URL: ${{ steps.spf_check.outputs.report-url }}"
+          test -n "${{ steps.spf_check.outputs.spf-status }}"
+          test -n "${{ steps.spf_check.outputs.report-url }}"
