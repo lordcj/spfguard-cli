@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPF DNS Lookup Cost Table (16 SaaS Email Vendors) — RFC 7208 Cheat Sheet | SPFGuard</title>
+  <meta name="description" content="How many RFC 7208 SPF DNS lookups do Google Workspace, Microsoft 365, HubSpot, Salesforce, Mailgun, SendGrid, Klaviyo, and Zendesk use? Check your live recursive total before hitting PermError." />
+  <link rel="canonical" href="https://lordcj.github.io/spfguard-cli/spf-lookup-costs.html" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How many SPF DNS lookups does Google Workspace use?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "include:_spf.google.com expands recursively into _netblocks.google.com, _netblocks2.google.com, and _netblocks3.google.com, consuming 3 to 4 of your 10 RFC 7208 SPF DNS lookups."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What happens when an SPF record exceeds 10 DNS lookups?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Under RFC 7208 Section 4.6.4, receiving mail servers immediately abort SPF evaluation and return PermError, which can cause invoices and sales emails to land in Spam or be rejected under DMARC p=quarantine or p=reject."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can a domain have two v=spf1 TXT records?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Under RFC 7208 Section 3.2, publishing two separate v=spf1 TXT records on the same domain causes an immediate PermError. All authorized senders must be merged into a single v=spf1 record."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#0b1120; --panel:#111827; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --emerald:#10b981; --amber:#f59e0b; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --sans:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:var(--sans); background:var(--bg); color:var(--text); line-height:1.6; }
+    a { color:var(--emerald); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:920px; margin:0 auto; padding:28px 20px 64px; }
+    header { display:flex; justify-content:space-between; align-items:center; padding-bottom:18px; border-bottom:1px solid var(--border); gap:12px; flex-wrap:wrap; }
+    .brand { font-weight:700; color:var(--text); }
+    h1 { font-size:clamp(1.6rem,3.5vw,2.4rem); margin:28px 0 12px; line-height:1.2; }
+    .lead { color:var(--muted); margin:0 0 24px; }
+    table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin:20px 0 28px; }
+    th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--border); font-size:0.93rem; }
+    th { background:#162033; color:#cbd5e1; font-size:0.84rem; text-transform:uppercase; letter-spacing:0.04em; }
+    code { font-family:var(--mono); font-size:0.86rem; color:#6ee7b7; }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-family:var(--mono); font-size:0.82rem; font-weight:700; background:rgba(245,158,11,0.16); color:#fcd34d; }
+    .box { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:20px; margin:22px 0; }
+    pre { margin:10px 0 0; padding:14px; background:#090f1d; border-radius:8px; overflow-x:auto; font-family:var(--mono); font-size:0.85rem; color:#e2e8f0; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:8px; background:var(--emerald); color:#022c22; font-weight:700; margin-top:12px; }
+    .btn:hover { background:#34d399; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="./">&larr; SPFGuard CLI Portal</a>
+      <div>
+        <a href="https://spfguard.cloud.run">Live Web Auditor</a> &middot;
+        <a href="https://github.com/lordcj/spfguard-cli">GitHub Action</a>
+      </div>
+    </header>
+
+    <h1>RFC 7208 SPF DNS Lookup Cost Table (16 SaaS Vendors)</h1>
+    <p class="lead">
+      RFC 7208 &sect;4.6.4 enforces a strict ceiling of <strong>10 recursive DNS lookups</strong> per SPF record. Combining Google Workspace (4) + HubSpot (3) + Zendesk (3) + Mailgun (1) reaches <strong>11 lookups &rarr; instant <code>PermError</code></strong>.
+    </p>
+
+    <table>
+      <thead>
+        <tr><th>Email Vendor</th><th>Common SPF Include</th><th>Typical Recursive Lookups</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Google Workspace</td><td><code>include:_spf.google.com</code></td><td><span class="pill">3&ndash;4</span></td></tr>
+        <tr><td>Microsoft 365</td><td><code>include:spf.protection.outlook.com</code></td><td><span class="pill">2&ndash;3</span></td></tr>
+        <tr><td>HubSpot</td><td><code>include:*.spf*.hubspotemail.net</code></td><td><span class="pill">2&ndash;4</span></td></tr>
+        <tr><td>Salesforce</td><td><code>include:_spf.salesforce.com</code></td><td><span class="pill">2&ndash;3</span></td></tr>
+        <tr><td>Zendesk</td><td><code>include:mail.zendesk.com</code></td><td><span class="pill">2&ndash;3</span></td></tr>
+        <tr><td>Freshdesk</td><td><code>include:email.freshdesk.com</code></td><td><span class="pill">2&ndash;3</span></td></tr>
+        <tr><td>Atlassian / Jira</td><td><code>include:_spf.atlassian.net</code></td><td><span class="pill">2&ndash;3</span></td></tr>
+        <tr><td>Mailchimp</td><td><code>include:servers.mcsv.net</code></td><td><span class="pill">1&ndash;2</span></td></tr>
+        <tr><td>SendGrid</td><td><code>include:sendgrid.net</code></td><td><span class="pill">1&ndash;2</span></td></tr>
+        <tr><td>Mailgun</td><td><code>include:mailgun.org</code></td><td><span class="pill">1&ndash;2</span></td></tr>
+        <tr><td>Klaviyo</td><td><code>include:send.klaviyo.com</code></td><td><span class="pill">1&ndash;2</span></td></tr>
+        <tr><td>Stripe</td><td><code>include:spf.stripe.com</code></td><td><span class="pill">1&ndash;2</span></td></tr>
+        <tr><td>Intercom</td><td><code>include:intercom.io</code></td><td><span class="pill">1&ndash;2</span></td></tr>
+        <tr><td>Help Scout</td><td><code>include:helpscoutemail.com</code></td><td><span class="pill">1&ndash;2</span></td></tr>
+        <tr><td>Postmark</td><td><code>include:spf.mtasv.net</code></td><td><span class="pill">1</span></td></tr>
+        <tr><td>Amazon SES</td><td><code>include:amazonses.com</code></td><td><span class="pill">1</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="box">
+      <h2 style="margin:0 0 8px; font-size:1.15rem;">Check Your Exact Recursive Total Right Now</h2>
+      <p style="margin:0; color:var(--muted);">Vendor lookup counts change silently whenever they expand IP ranges. Run a live untruncated DoH audit in 400ms (zero signup) or add our 3-line GitHub Action:</p>
+      <pre>dig +short TXT yourdomain.com | grep spf1
+# Or monitor daily in CI:
+# uses: lordcj/spfguard-cli@v1</pre>
+      <a class="btn" href="https://spfguard.cloud.run">Audit Your Domain Free &rarr;</a>
+    </div>
+  </div>
+</body>
+</html>
