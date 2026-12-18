@@ -44,14 +44,26 @@ async function resolveTxt(host) {
   }
 }
 
-async function countSpf(domain, depth = 0, seen = new Set()) {
-  if (depth > 8 || seen.has(domain)) return { lookups: 0, voidLookups: 0, records: [], error: null, tree: [] };
-  seen.add(domain);
-  const txts = await resolveTxt(domain);
+async function countSpf(domain, depth = 0, ancestors = new Set(), memo = new Map()) {
+  const key = domain.toLowerCase();
+  if (depth > 8 || ancestors.has(key)) {
+    return { lookups: 0, voidLookups: 0, records: [], error: null, tree: [] };
+  }
+  if (depth > 0 && memo.has(key)) {
+    const c = memo.get(key);
+    return { lookups: c.lookups, voidLookups: c.voidLookups, records: [], error: null, tree: [] };
+  }
+  const nextAncestors = new Set(ancestors);
+  nextAncestors.add(key);
+
+  const txts = await resolveTxt(key);
   const spfs = txts.filter((r) => /^v=spf1(\s|$)/i.test(r.trim()));
   if (depth === 0 && spfs.length === 0) return { lookups: 0, voidLookups: 0, records: [], error: 'MISSING_SPF', tree: [] };
   if (depth === 0 && spfs.length > 1) return { lookups: 0, voidLookups: 0, records: spfs, error: 'DUPLICATE_SPF_PERMERROR', tree: [] };
-  if (spfs.length === 0) return { lookups: 0, voidLookups: 1, records: [], error: 'VOID_LOOKUP', tree: [] };
+  if (spfs.length === 0) {
+    memo.set(key, { lookups: 0, voidLookups: 1 });
+    return { lookups: 0, voidLookups: 1, records: [], error: 'VOID_LOOKUP', tree: [] };
+  }
 
   let lookups = 0;
   let voidLookups = 0;
@@ -61,17 +73,19 @@ async function countSpf(domain, depth = 0, seen = new Set()) {
     if (!m) continue;
     lookups += 1;
     const mech = m[1].toLowerCase();
-    const target = (m[2] || '').split('/')[0];
+    const target = (m[2] || '').split('/')[0].toLowerCase();
     if ((mech === 'include' || mech === 'redirect') && target) {
-      const sub = await countSpf(target, depth + 1, seen);
+      const wasRedundant = memo.has(target);
+      const sub = await countSpf(target, depth + 1, nextAncestors, memo);
       lookups += sub.lookups;
       voidLookups += sub.voidLookups;
-      tree.push({ depth: depth + 1, label: `${mech}:${target}`, lookups: 1 + sub.lookups });
+      tree.push({ depth: depth + 1, label: `${mech}:${target}${wasRedundant ? ' [redundant]' : ''}`, lookups: 1 + sub.lookups });
       tree.push(...sub.tree);
     } else {
       tree.push({ depth: depth + 1, label: tok, lookups: 1 });
     }
   }
+  memo.set(key, { lookups, voidLookups });
   const error = lookups > 10 ? 'EXCEEDS_10_LOOKUP_PERMERROR' : voidLookups > 2 ? 'VOID_LOOKUP_PERMERROR' : null;
   return { lookups, voidLookups, records: spfs, error, tree };
 }
