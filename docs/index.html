@@ -260,29 +260,33 @@
     </section>
 
     <section class="card" style="margin: 26px 0;">
-      <div class="tag-warn">EMPIRICAL STUDY &middot; 136 ACTIVE B2B MAIL DOMAINS</div>
-      <h2 style="margin: 6px 0 8px; font-size: 1.25rem;">47.8% of Active B2B SaaS Domains Had Live SPF or DMARC Defects</h2>
-      <p style="margin-bottom: 18px;">Audited recursively via untruncated DNS-over-HTTPS across 136 active SaaS, fintech, e-commerce, and devtool mail domains:</p>
+      <div class="tag-warn">EMPIRICAL STUDY &middot; 454 ACTIVE B2B &amp; AGENCY MAIL DOMAINS</div>
+      <h2 style="margin: 6px 0 8px; font-size: 1.25rem;">54.2% of Active B2B &amp; Agency Domains Had Live SPF or DMARC Defects</h2>
+      <p style="margin-bottom: 18px;">Audited recursively via untruncated DNS-over-HTTPS across 454 active B2B SaaS, fintech, e-commerce, and digital agency mail domains:</p>
       <div style="display:grid; gap:12px;">
         <div>
-          <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px;"><span>Any live SPF or DMARC defect (65 / 136)</span><strong>47.8%</strong></div>
-          <div style="height:8px; background:#1e293b; border-radius:999px; overflow:hidden;"><div style="width:47.8%; height:100%; background:#f59e0b;"></div></div>
+          <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px;"><span>Any live SPF or DMARC defect (246 / 454)</span><strong>54.2%</strong></div>
+          <div style="height:8px; background:#1e293b; border-radius:999px; overflow:hidden;"><div style="width:54.2%; height:100%; background:#f59e0b;"></div></div>
         </div>
         <div>
-          <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px;"><span>Missing DMARC or stuck on p=none (57 / 136)</span><strong>41.9%</strong></div>
-          <div style="height:8px; background:#1e293b; border-radius:999px; overflow:hidden;"><div style="width:41.9%; height:100%; background:#f43f5e;"></div></div>
+          <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px;"><span>Missing DMARC or stuck on p=none (220 / 454)</span><strong>48.5%</strong></div>
+          <div style="height:8px; background:#1e293b; border-radius:999px; overflow:hidden;"><div style="width:48.5%; height:100%; background:#f43f5e;"></div></div>
         </div>
         <div>
-          <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px;"><span>Missing SPF despite active MX records (9 / 136)</span><strong>6.6%</strong></div>
+          <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px;"><span>Missing SPF despite active MX records (30 / 454)</span><strong>6.6%</strong></div>
           <div style="height:8px; background:#1e293b; border-radius:999px; overflow:hidden;"><div style="width:6.6%; height:100%; background:#fb7185;"></div></div>
         </div>
         <div>
-          <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px;"><span>At 9&ndash;10/10 SPF cliff — 1 tool away from PermError (7 / 136)</span><strong>5.1%</strong></div>
-          <div style="height:8px; background:#1e293b; border-radius:999px; overflow:hidden;"><div style="width:5.1%; height:100%; background:#fbbf24;"></div></div>
+          <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px;"><span>At 9&ndash;10/10 SPF cliff — 1 tool away from PermError (19 / 454)</span><strong>4.2%</strong></div>
+          <div style="height:8px; background:#1e293b; border-radius:999px; overflow:hidden;"><div style="width:4.2%; height:100%; background:#fbbf24;"></div></div>
         </div>
         <div>
-          <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px;"><span>Active hard RFC 7208 PermError right now (4 / 136)</span><strong>2.9%</strong></div>
-          <div style="height:8px; background:#1e293b; border-radius:999px; overflow:hidden;"><div style="width:2.9%; height:100%; background:#e11d48;"></div></div>
+          <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px;"><span>Active hard RFC 7208 PermError right now (11 / 454)</span><strong>2.4%</strong></div>
+          <div style="height:8px; background:#1e293b; border-radius:999px; overflow:hidden;"><div style="width:2.4%; height:100%; background:#e11d48;"></div></div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px;"><span>Severe collision: Failing SPF + enforced p=quarantine/reject (8 / 454)</span><strong>1.8%</strong></div>
+          <div style="height:8px; background:#1e293b; border-radius:999px; overflow:hidden;"><div style="width:1.8%; height:100%; background:#dc2626;"></div></div>
         </div>
       </div>
     </section>
@@ -325,9 +329,9 @@ jobs:
 
     <section class="cta-panel">
       <div>
-        <h2>Hit a PermError or DMARC Failure? Fix It in 24 Hours.</h2>
+        <h2>Hit a PermError or DMARC Failure? Pay Only After Grade A Verification.</h2>
         <p>
-          Get a flat <strong>$99 Done-For-You DNS Remediation Pack</strong>: we audit every active sender (Google Workspace, M365, Mailgun, Postmark, HubSpot, Stripe), flatten/merge your exact copy-paste SPF/DKIM/DMARC diff, and monitor your domain for 90 days against future drift.
+          Get a flat <strong>$99 Done-For-You DNS Remediation Pack</strong>: we audit every active sender (Google Workspace, M365, Zoho, Mailgun, Postmark, HubSpot, Stripe), flatten/merge your exact copy-paste SPF/DKIM/DMARC diff within 24 hours, and include <strong>90 days of free drift monitoring</strong>.
         </p>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
