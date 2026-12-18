@@ -48,8 +48,9 @@
     <header>
       <a class="brand" href="./">&larr; SPFGuard CLI Portal</a>
       <div>
-        <a href="./spf-lookup-costs.html">Vendor Lookup Costs</a> &middot;
-        <a href="https://spfguard.cloud.run">Live Web Auditor</a> &middot;
+        <a href="./spf-lookup-costs.html">Lookup Costs</a> &middot;
+        <a href="./dmarc-generator.html">DMARC Gen</a> &middot;
+        <a href="https://spfguard.cloud.run/fix-duplicate-spf-record">Live Web Auditor</a> &middot;
         <a href="https://github.com/lordcj/spfguard-cli">GitHub Action</a>
       </div>
     </header>
@@ -87,7 +88,7 @@ v=spf1 include:mailgun.org ~all</textarea>
 # Then verify your exact recursive lookup count free at:
 # https://spfguard.cloud.run/r/yourdomain.com</pre>
       <p style="margin:14px 0 0; color:var(--muted);">
-        Need someone to verify every sender (Google Workspace, M365, Mailgun, HubSpot, Stripe), flatten over-limit includes safely below 10 lookups, and watch your domain for 90 days? <a href="https://spfguard.cloud.run/#pricing"><strong>Request the $99 24-Hour Done-For-You DNS Remediation Pack &rarr;</strong></a>
+        Need someone to verify every sender (Google Workspace, M365, Zoho, Mailgun, HubSpot, Stripe), flatten over-limit includes safely below 10 lookups, and watch your domain for 90 days? <a href="https://spfguard.cloud.run/#pricing"><strong>Request the $99 24-Hour Done-For-You Fix Pack (Pay Only After Grade A Verification) &rarr;</strong></a>
       </p>
     </div>
   </div>
@@ -115,7 +116,7 @@ v=spf1 include:mailgun.org ~all</textarea>
       var warn = document.getElementById('warnBox');
       if (includeCount >= 4) {
         warn.style.display = 'block';
-        warn.textContent = 'Heads-up: You have ' + includeCount + ' DNS-querying mechanisms. Because vendors like Google Workspace (3-4 lookups) and HubSpot (2-4 lookups) nest additional includes, run a live recursive check at spfguard.cloud.run to ensure your total stays at or below 10 lookups.';
+        warn.textContent = 'Heads-up: You have ' + includeCount + ' DNS-querying mechanisms. Because vendors like Zoho (6–8 lookups), Mailgun (3 lookups), and HubSpot (2–4 lookups) nest additional includes, run a live recursive check at spfguard.cloud.run to verify your total stays at or below 10 lookups.';
       } else {
         warn.style.display = 'none';
       }
