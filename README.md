@@ -7,8 +7,8 @@ A zero-dependency Node.js CLI & GitHub Action to recursively count **RFC 7208 SP
 
 ## Why This Matters in 2026
 
-- **RFC 7208 hard limit (10 DNS lookups):** Google Workspace alone uses 3–4 lookups. Adding HubSpot, Zendesk, or Mailchimp silently pushes many B2B domains past 10 lookups (`PermError`), causing immediate spam-folding or rejection.
-- **Gmail/Yahoo (2024) + Microsoft Outlook (May 2025) enforcement:** Domains missing valid SPF, DKIM, and `_dmarc` records face `550 5.7.515` rejections on invoices, transactional mail, and outbound campaigns.
+- **RFC 7208 hard limit (10 DNS lookups):** Stacking Zoho Mail/Books (6–8 nested lookups), HubSpot, Mailgun, Atlassian, Zendesk, or Klaviyo—or accidentally pulling overlapping sibling includes—silently pushes B2B domains past 10 lookups (`PermError`), causing immediate spam-folding or rejection.
+- **Gmail/Yahoo (2024) + Microsoft Outlook (May 2025) enforcement:** Domains missing valid SPF, DKIM, and `_dmarc` records—or hitting SPF `PermError` while enforcing `p=reject`/`p=quarantine`—face `550 5.7.515` rejections on invoices, transactional mail, and outbound campaigns.
 - **Zero-touch drift:** A third-party email vendor adding one nested `include:` can break your SPF overnight even if nobody touched your DNS panel.
 
 ## Quick Run (Single Domain or Agency Batch)
@@ -50,12 +50,12 @@ jobs:
 - **Instant Duplicate SPF Record Merger (Fix RFC 7208 §3.2 `PermError`):** [fix-duplicate-spf-record.html](https://lordcj.github.io/spfguard-cli/fix-duplicate-spf-record.html)
 - **DMARC Record Generator & 14-Day Rollout Builder:** [dmarc-generator.html](https://lordcj.github.io/spfguard-cli/dmarc-generator.html)
 - **Instant Shareable Web Report:** `https://spfguard.cloud.run/r/yourdomain.com`
-- **Empirical B2B Audit (136 active SaaS/fintech/e-commerce domains):** `47.8%` had active SPF or DMARC defects (`4` hard RFC 7208 `PermError`s, `7` sitting at `9–10/10` lookups, `9` missing SPF, `57` lacking enforced DMARC).
+- **Empirical B2B Audit (454 active B2B SaaS & agency domains):** `54.2%` (`246/454`) had active SPF or DMARC defects (`11` hard RFC 7208 `PermError`s, `19` sitting at `9–10/10` lookups, `30` missing SPF, `220` lacking enforced DMARC, and `8` in severe `SPF Fail + enforced DMARC` collision).
 - **Embeddable Live SVG Status Badge:**
   ```markdown
   [![SPFGuard Status](https://spfguard.cloud.run/api/badge/yourdomain.com.svg)](https://spfguard.cloud.run/r/yourdomain.com)
   ```
-- **Done-For-You SPF/DKIM/DMARC Remediation Pack ($99 one-time):** Verified flattened SPF safely under 10 lookups, staged DMARC enforcement rollout, and 90 days of free daily drift monitoring → **[spfguard.cloud.run](https://spfguard.cloud.run)**
+- **Done-For-You SPF/DKIM/DMARC Remediation Pack ($99 one-time — pay only after Grade A verification):** Verified flattened SPF safely under 10 lookups, staged DMARC enforcement rollout, and 90 days of free daily drift monitoring → **[spfguard.cloud.run](https://spfguard.cloud.run)**
 - **Continuous Drift Monitor:** $19/mo (3 domains) or $39/mo (15 client domains for agencies).
 
 ## License
